@@ -1,0 +1,105 @@
+{
+  "name": "AI Lead Classifier",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c97a22a2-4722-478c-8aa4-aa35b10bd9b1",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0cc5582d-b7a8-4541-8e68-4f22f229b314",
+      "name": "Webhook",
+      "webhookId": "c97a22a2-4722-478c-8aa4-aa35b10bd9b1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a lead classifier. Analyze the following business information and classify it as \"hot\", \"warm\", or \"cold\" based on how likely they are to need AI automation services.\n\n  Respond in JSON format only:\n  {\"score\": \"hot/warm/cold\", \"reason\": \"one sentence explanation\"}\n\n  Business info:\n  {{ $json.body }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2eb3a76e-85e5-4a6b-85df-d8a28c1817b7",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "gUT5ooJ3b2UkCF99",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        0
+      ],
+      "id": "a8bbe286-09de-42d8-97b3-f901d3f89f81",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8a991d7d-9952-4e69-9c1d-f0cdcc3b9cfa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "55be953d834f996df48774547d4f5647b51b04f6222f9f91daa314434eb193c8"
+  },
+  "id": "dPkA7Hl1q4E9GvOD",
+  "tags": []
+}

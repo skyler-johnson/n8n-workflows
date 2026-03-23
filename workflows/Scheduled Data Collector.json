@@ -1,0 +1,124 @@
+{
+  "name": "Scheduled Data Collector",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ef9ac32e-42e3-4a47-aeb2-4acc59e75289",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=44.81&longitude=-91.50&current_weather=true",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c72984b2-8934-40c2-943e-b5acb2f3170e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Analyze this weather data and generate a brief daily report. Include current temperature, wind speed, and a recommendation for outdoor activities.\n\n  Weather data:\n  {{ $json.current_weather }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "ab0546b5-2bcb-4981-9d5a-b6b4d5de8e06",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "gUT5ooJ3b2UkCF99",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date().toISOString();\n  const report = $input.all()[0].json;\n\n  return [{\n    json: {\n      timestamp: now,\n      location: \"Eau Claire, WI\",\n      report: report.output || report.message || JSON.stringify(report)\n    }\n  }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "a2abe5a9-6f41-4cca-985f-c214ec608b52",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "91e82b76-d474-4751-b9f3-235a5c396051",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "55be953d834f996df48774547d4f5647b51b04f6222f9f91daa314434eb193c8"
+  },
+  "id": "wXBbE2f4cVv83HKg",
+  "tags": []
+}
